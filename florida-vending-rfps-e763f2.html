@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutritiousVending: Florida Vending Machine RFP Scan (Dec 22, 2026)</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161922;
+    --panel-2: #1c202c;
+    --border: rgba(255,255,255,0.10);
+    --text: #e6e9f2;
+    --muted: #9aa3b5;
+    --accent: #4ade80;
+    --accent-dim: rgba(74, 222, 128, 0.14);
+    --blue: #60a5fa;
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.14);
+    --red: #f87171;
+    --red-dim: rgba(248, 113, 113, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 24px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1460px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .meta { color: var(--muted); font-size: 12px; }
+  h2 {
+    margin: 22px 0 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #f3f5fa;
+  }
+  p { margin: 0 0 10px; color: #cfd5e3; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .kpi .num { font-size: 20px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .kpi .num.amber { color: var(--amber); }
+  .kpi .num.blue { color: var(--blue); }
+  .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .brief {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .brief h3 { margin: 0 0 6px; font-size: 13.5px; color: #f3f5fa; }
+  .brief ul { margin: 4px 0 0; padding-left: 18px; color: #cfd5e3; }
+  .brief li { margin-bottom: 5px; }
+
+  .alert-bar {
+    background: var(--amber-dim);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 6px;
+    padding: 9px 14px;
+    margin-bottom: 16px;
+    color: #fde68a;
+    font-size: 12.5px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .chip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+  .chip.active { background: var(--accent-dim); border-color: rgba(74, 222, 128, 0.5); color: var(--accent); }
+  .search-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    min-width: 210px;
+    margin-left: auto;
+  }
+  .search-box::placeholder { color: var(--muted); }
+
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 0 6px;
+    margin-bottom: 16px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pill-open { background: var(--accent-dim); color: var(--accent); }
+  .pill-today { background: var(--red-dim); color: var(--red); }
+  .pill-pipeline { background: var(--amber-dim); color: var(--amber); }
+  .pill-closed { background: rgba(154,163,181,0.14); color: var(--muted); }
+  .pill-out { background: rgba(248,113,113,0.10); color: #fca5a5; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 13.5px; color: #f3f5fa; }
+  .card ul { margin: 0; padding-left: 18px; color: #cfd5e3; font-size: 12.5px; }
+  .card li { margin-bottom: 5px; }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    background: var(--panel-2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #93c5fd;
+  }
+  .muted { color: var(--muted); }
+  .count-note { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Florida Vending Machine RFP Scan</h1>
+      <div class="meta">NutritiousVending | Live statewide procurement scan as of Dec 22, 2026 (12:00 PM EST)</div>
+    </div>
+    <div class="meta">Sources checked live: BidNet Direct FL, MFMP VIP, SAM.gov API, OpenGov, DemandStar, Broward College, Miami Beach, VendingPress, RFPSchoolWatch</div>
+  </header>
+
+  <div class="summary-grid">
+    <div class="kpi">
+      <div class="num">2</div>
+      <div class="lbl">Open Florida vending/beverage bids (Miami Beach, due Jan 28-29, 2027)</div>
+    </div>
+    <div class="kpi">
+      <div class="num amber">1</div>
+      <div class="lbl">Imminent South FL college re-bid (Broward College, est. release Dec 2026/Jan 2027)</div>
+    </div>
+    <div class="kpi">
+      <div class="num blue">1</div>
+      <div class="lbl">Closing today at 2:00 PM EST (City of Weston RFP 2026-14, watch for re-bid)</div>
+    </div>
+    <div class="kpi">
+      <div class="num">12</div>
+      <div class="lbl">2026 Florida vending benchmarks &amp; renewal targets mapped statewide</div>
+    </div>
+  </div>
+
+  <div class="alert-bar">
+    <strong>MFMP VIP Maintenance Blackout:</strong> The State of Florida Vendor Information Portal (<a href="https://vendor.myfloridamarketplace.com/search/bids" target="_blank">vendor.myfloridamarketplace.com</a>) currently has <strong>0 open vending ads</strong> (verified live Dec 22, 2026) and goes offline <strong>Wed Dec 23, 2026 at 5:00 PM ET through Jan 12, 2027</strong> for the MFMP-PALM cutover. Check again after Jan 12 for new Q1 2027 state agency postings.
+  </div>
+
+  <div class="brief">
+    <h3>Executive Brief: What Needs Action Now</h3>
+    <ul>
+      <li><strong>Top Immediate Bid (South Florida):</strong> <strong>City of Miami Beach ITQ 2027-0534-JM ("Operation of Snack Vending Machine Concessions")</strong> opened Dec 16, 2026 and closes <strong>Jan 29, 2027 at 3:00 PM EST</strong>. It is right in Miami-Dade, and Miami Beach enforces local nutrition/trans-fat standards that align with NutritiousVending. Register free on <a href="https://www.bidnetdirect.com/florida/solicitations/open-bids/OPERATION-OF-SNACK-VENDING-MACHINE-CONCESSIONS/0000446614?purchasingGroupId=8408751&amp;origin=1" target="_blank">BidNet Direct</a> (Member Agency tier is free) or email <code>vendorsupport@miamibeachfl.gov</code> to pull the full spec packet and site list.</li>
+      <li><strong>Next South Florida Re-Bid to Watch:</strong> <strong>Broward College</strong> lists its collegewide <strong>Beverage and Snack Vending Services</strong> contract (replacing ITN-2019-114-OA, expiring Jun 30, 2027) as <em>Drafting Solicitation</em> with an estimated release of Dec 15, 2026 on <a href="https://www.demandstar.com" target="_blank">DemandStar</a> (Procurement Officer: Ruby Reynolds). Register on DemandStar now so the release alert lands automatically.</li>
+      <li><strong>Closing Today (Monitor for No-Award/Re-Bid):</strong> <strong>City of Weston RFP 2026-14 ("Vending and Food Truck Management Services")</strong> closes today, Dec 22, 2026 at 2:00 PM EST (sealed physical delivery to Weston City Hall). Too late to submit today, but worth checking if it gets extended or re-bid.</li>
+      <li><strong>Adjacent / Ruled-Out Checks:</strong> City of Miami Beach <strong>ITN 2027-004-WG ("Energy Drinks Pouring Rights")</strong> is open through Jan 28, 2027 (brand/distributor sponsorship, not standard snack vending). Federal SAM.gov solicitation <strong>CC-EVER004-27</strong> (Everglades National Park Shark Valley, closes Jan 26, 2027) was checked live and <strong>ruled out</strong> because Amendment 1 removed vending machines entirely.</li>
+    </ul>
+  </div>
+
+  <h2>1. Florida Vending Solicitations: Active, Pipeline, and 2026 Benchmarks</h2>
+  <div class="controls">
+    <span class="chip active" data-filter="all">All (17)</span>
+    <span class="chip" data-filter="open">Open Now (2)</span>
+    <span class="chip" data-filter="today">Closing Today (1)</span>
+    <span class="chip" data-filter="pipeline">Pipeline (1)</span>
+    <span class="chip" data-filter="closed">Closed 2026 (12)</span>
+    <span class="chip" data-filter="out">Ruled Out (1)</span>
+    <input type="text" class="search-box" id="rfp-search" placeholder="Filter agency, city, ID, scope...">
+  </div>
+  <div class="count-note" id="rfp-count">Showing 17 solicitations. Hover any cell for full text; click column headers to sort; drag header edges to resize.</div>
+
+  <div class="table-wrap">
+    <table data-table-id="fl-vending-rfps" id="rfp-table">
+      <thead>
+        <tr>
+          <th style="width:110px">Status</th>
+          <th style="width:110px">Due / Target</th>
+          <th style="width:95px">Region</th>
+          <th style="width:210px">Agency</th>
+          <th style="width:135px">Solicitation ID</th>
+          <th style="width:240px">Title &amp; Scope</th>
+          <th style="width:120px">Portal</th>
+          <th style="width:290px">Fit &amp; Key Details</th>
+          <th style="width:80px" data-nosort>Link</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-status="open">
+          <td data-sort="1"><span class="pill pill-open">OPEN NOW</span></td>
+          <td data-sort="2027-01-29">2027-01-29</td>
+          <td>South FL</td>
+          <td>City of Miami Beach</td>
+          <td>ITQ 2027-0534-JM</td>
+          <td>Operation of Snack Vending Machine Concessions</td>
+          <td>BidNet Direct</td>
+          <td>HIGH FIT. Posted Dec 16, 2026; due 3:00 PM EST. Miami-Dade city properties; local trans-fat/health rules favor NutritiousVending.</td>
+          <td><a href="https://www.bidnetdirect.com/florida/solicitations/open-bids/OPERATION-OF-SNACK-VENDING-MACHINE-CONCESSIONS/0000446614?purchasingGroupId=8408751&amp;origin=1" target="_blank">BidNet</a></td>
+        </tr>
+        <tr data-status="today">
+          <td data-sort="2"><span class="pill pill-today">CLOSES TODAY</span></td>
+          <td data-sort="2026-12-22">2026-12-22</td>
+          <td>South FL</td>
+          <td>City of Weston</td>
+          <td>RFP 2026-14</td>
+          <td>Vending and Food Truck Management Services</td>
+          <td>DemandStar / City</td>
+          <td>Closes 2:00 PM EST today (sealed physical bid to Weston City Hall). Combined parks vending + food trucks; watch for re-bid.</td>
+          <td><a href="https://www.westonfl.org/government/procurement" target="_blank">Weston</a></td>
+        </tr>
+        <tr data-status="pipeline">
+          <td data-sort="3"><span class="pill pill-pipeline">PIPELINE</span></td>
+          <td data-sort="2027-01-15">Est. Dec 26/Jan 27</td>
+          <td>South FL</td>
+          <td>Broward College</td>
+          <td>Re-bid ITN-2019-114-OA</td>
+          <td>Collegewide Beverage &amp; Snack Vending Services</td>
+          <td>DemandStar</td>
+          <td>HIGH FIT. Current contract expires Jun 30, 2027. Forecasted as Drafting Solicitation (est. Dec 15, 2026). Officer: Ruby Reynolds.</td>
+          <td><a href="https://www.demandstar.com" target="_blank">DemandStar</a></td>
+        </tr>
+        <tr data-status="open">
+          <td data-sort="4"><span class="pill pill-open">OPEN (ADJ)</span></td>
+          <td data-sort="2027-01-28">2027-01-28</td>
+          <td>South FL</td>
+          <td>City of Miami Beach</td>
+          <td>ITN 2027-004-WG</td>
+          <td>Energy Drinks Pouring Rights</td>
+          <td>BidNet Direct</td>
+          <td>LOW FIT (brand sponsorship). Posted Nov 19, 2026; due 3:00 PM EST (extended from Dec 30). Exclusive energy drink marketing rights.</td>
+          <td><a href="https://www.bidnetdirect.com/florida/solicitations/open-bids/ENERGY-DRINKS-POURING-RIGHTS/0000444090?purchasingGroupId=8408751&amp;origin=1" target="_blank">BidNet</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="5"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-12-17">2026-12-17</td>
+          <td>Central FL</td>
+          <td>City of Daytona Beach</td>
+          <td>2713RFP</td>
+          <td>Vending Machine Services (Parks &amp; Rec, 8 sites / ~18 machines)</td>
+          <td>OpenGov</td>
+          <td>Closed 5 days ago. Required ADA, Energy Star, cash + contactless dual checkout across 8 parks. Good spec benchmark.</td>
+          <td><a href="https://procurement.opengov.com/portal/daytonabeach" target="_blank">OpenGov</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="6"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-08-25">2026-08-25</td>
+          <td>North FL</td>
+          <td>Escambia County</td>
+          <td>PD 25-26.091</td>
+          <td>Vending Machine Services for Governmental Buildings</td>
+          <td>OpenGov</td>
+          <td>Countywide administrative and government building snack/drink vending contract.</td>
+          <td><a href="https://procurement.opengov.com/portal/escambia" target="_blank">OpenGov</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="7"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-07-09">2026-07-09</td>
+          <td>South FL</td>
+          <td>City of Opa-locka</td>
+          <td>RFP 26-0709200</td>
+          <td>Vending Machine Services</td>
+          <td>DemandStar</td>
+          <td>Miami-Dade municipal facilities vending. Track award status and renewal date.</td>
+          <td><a href="https://www.opalockafl.gov" target="_blank">Opa-locka</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="8"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-06-30">2026-06-30</td>
+          <td>Central FL</td>
+          <td>Greater Orlando Aviation Auth. (MCO)</td>
+          <td>26-114-RFP</td>
+          <td>Vending Machine Services (Public &amp; Employee Terminals)</td>
+          <td>GOAA / DemandStar</td>
+          <td>Orlando International &amp; Executive Airport public and employee snack/beverage concessions.</td>
+          <td><a href="https://flymco.com/airport-business/" target="_blank">GOAA</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="9"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-05-19">2026-05-19</td>
+          <td>Central FL</td>
+          <td>Osceola County</td>
+          <td>2026 Inmate Vending</td>
+          <td>Inmate Vending, Commissary &amp; Kiosk Services</td>
+          <td>County Portal</td>
+          <td>Corrections commissary/vending; specialized jail vendor segment.</td>
+          <td><a href="https://www.osceola.org/agencies-departments/procurement/" target="_blank">Osceola</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="10"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-05-15">2026-05-15</td>
+          <td>Central FL</td>
+          <td>School Board of Brevard County</td>
+          <td>26-0992-B-MC</td>
+          <td>Beverage Vending (Non-Student Areas)</td>
+          <td>VendorLink</td>
+          <td>Administrative and staff-area beverage vending across district facilities.</td>
+          <td><a href="https://www.myvendorlink.com" target="_blank">VendorLink</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="11"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-05-06">2026-05-06</td>
+          <td>Central FL</td>
+          <td>Univ. of Central Florida (UCF)</td>
+          <td>ITN-15621 (ITN2025-09NCSA)</td>
+          <td>Snack Vending Services (100+ machines, 4 campuses)</td>
+          <td>MFMP VIP</td>
+          <td>Verified live on MFMP VIP. Main, Rosen, Lake Nona &amp; Downtown campuses; healthy/traditional snacks, coffee, milk, ice cream.</td>
+          <td><a href="https://vendor.myfloridamarketplace.com/search/bids" target="_blank">MFMP VIP</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="12"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-05-05">2026-05-05</td>
+          <td>South FL</td>
+          <td>City of Doral</td>
+          <td>ITN 2026-11</td>
+          <td>Vending Machines Operation &amp; Management (~25 machines, 10 sites)</td>
+          <td>OpenGov</td>
+          <td>Miami-Dade benchmark. NOI to award Jun 9, 2026. Mandated 50% healthy options, NFC cashless, telemetry, 2x/week restock.</td>
+          <td><a href="https://procurement.opengov.com/portal/cityofdoral" target="_blank">OpenGov</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="13"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-04-23">2026-04-23</td>
+          <td>Central FL</td>
+          <td>FDOT District One (Bartow)</td>
+          <td>RFP-15480 (EBF-RFP-26-1154-SG)</td>
+          <td>Food &amp; Beverage Vending + Micro-Market (Employee Benefit Fund)</td>
+          <td>MFMP VIP</td>
+          <td>Verified live on MFMP VIP. 1-yr term ends Jul 5, 2027 (watch for spring 2027 renewal/re-bid). Required 1 micro-market + healthy food.</td>
+          <td><a href="https://vendor.myfloridamarketplace.com/search/bids" target="_blank">MFMP VIP</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="14"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-06-01">Mid-2026</td>
+          <td>North FL</td>
+          <td>Santa Fe College (Gainesville)</td>
+          <td>2026 Beverage Vending</td>
+          <td>Beverage Vending and Related Services</td>
+          <td>College / DemandStar</td>
+          <td>Campus-wide beverage vending evaluated mid-2026.</td>
+          <td><a href="https://www.sfcollege.edu/purchasing/" target="_blank">SF College</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="15"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2026-01-29">2026-01-29</td>
+          <td>South FL</td>
+          <td>City of Parkland</td>
+          <td>RFP-2026-03</td>
+          <td>Operation &amp; Management of Vending Machines (Citywide)</td>
+          <td>DemandStar</td>
+          <td>Broward County municipal parks and buildings vending contract.</td>
+          <td><a href="https://www.demandstar.com" target="_blank">DemandStar</a></td>
+        </tr>
+        <tr data-status="closed">
+          <td data-sort="16"><span class="pill pill-closed">CLOSED</span></td>
+          <td data-sort="2025-11-18">2025-11-18</td>
+          <td>Central FL</td>
+          <td>Orange County</td>
+          <td>Y26-113</td>
+          <td>Vending Services for Orange County Corrections</td>
+          <td>OpenGov</td>
+          <td>Corrections facility vending machines; closed late 2025 for FY26.</td>
+          <td><a href="https://procurement.opengov.com/portal/orangecountyfl" target="_blank">OpenGov</a></td>
+        </tr>
+        <tr data-status="out">
+          <td data-sort="17"><span class="pill pill-out">RULED OUT</span></td>
+          <td data-sort="2027-01-26">2027-01-26</td>
+          <td>South FL</td>
+          <td>NPS Everglades National Park</td>
+          <td>CC-EVER004-27</td>
+          <td>Shark Valley Tram Tours &amp; Concessions (10-yr contract)</td>
+          <td>SAM.gov</td>
+          <td>Verified live on SAM.gov API: Amendment 1 explicitly removed Vending and Vending Machines in their entirety. Skip.</td>
+          <td><a href="https://sam.gov/opp/f4cdc87eca364df7a7f1ea8516052608/view" target="_blank">SAM.gov</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. Florida Procurement Portals to Register On (Free Alert Setup)</h2>
+  <p>Public vending bids in Florida are fragmented across six main e-procurement networks. Registering free vendor profiles on these portals with the commodity codes below ensures NutritiousVending gets emailed the day a new RFP drops.</p>
+
+  <div class="table-wrap">
+    <table data-table-id="fl-vending-portals">
+      <thead>
+        <tr>
+          <th style="width:190px">Portal</th>
+          <th style="width:95px">Cost</th>
+          <th style="width:270px">Florida Agencies Covered</th>
+          <th style="width:260px">Keywords &amp; Commodity Codes</th>
+          <th style="width:240px">Immediate Priority</th>
+          <th style="width:90px" data-nosort>URL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>BidNet Direct (FL Purchasing Group)</td>
+          <td>Free (Basic)</td>
+          <td>City of Miami Beach, Palm Beach County Schools, 40+ FL local agencies</td>
+          <td>vending, snack, beverage, micro market</td>
+          <td>HIGH: Needed today for Miami Beach ITQ 2027-0534-JM (due Jan 29)</td>
+          <td><a href="https://www.bidnetdirect.com/florida" target="_blank">Register</a></td>
+        </tr>
+        <tr>
+          <td>DemandStar / Euna OpenBids</td>
+          <td>Free (1 agency) / Paid</td>
+          <td>Broward College, Parkland, Opa-locka, Weston, FAMU, many FL cities</td>
+          <td>NIGP 009-165-92, 012-740-85, 905-15, vending</td>
+          <td>HIGH: Needed for upcoming Broward College vending ITN</td>
+          <td><a href="https://www.demandstar.com" target="_blank">Register</a></td>
+        </tr>
+        <tr>
+          <td>OpenGov Procurement</td>
+          <td>Free</td>
+          <td>Doral, Daytona Beach, Orange County, Pinellas, Escambia, Sarasota, more</td>
+          <td>vending, concessions, food service, micro market</td>
+          <td>HIGH: Fast-growing across FL cities and counties</td>
+          <td><a href="https://procurement.opengov.com/signup" target="_blank">Register</a></td>
+        </tr>
+        <tr>
+          <td>MyFloridaMarketPlace (MFMP VIP)</td>
+          <td>Free</td>
+          <td>State agencies, FDOT, FDOC, state universities (UCF, FAU, UF, etc.)</td>
+          <td>UNSPSC 48111000, 48111100, 48111200, 72151803</td>
+          <td>MED: Offline Dec 23 to Jan 12 for PALM cutover; register after Jan 12</td>
+          <td><a href="https://vendor.myfloridamarketplace.com/" target="_blank">Portal</a></td>
+        </tr>
+        <tr>
+          <td>Miami-Dade INFORMS Supplier Portal</td>
+          <td>Free</td>
+          <td>Miami-Dade County departments, MIA Airport, PortMiami, Transit, Parks</td>
+          <td>vending, concessions, snack, beverage, breakroom</td>
+          <td>HIGH: Core home county for NutritiousVending</td>
+          <td><a href="https://www.miamidade.gov/global/business/procurement/home.page" target="_blank">Portal</a></td>
+        </tr>
+        <tr>
+          <td>VendorLink</td>
+          <td>Free</td>
+          <td>FL school districts (Brevard, Orange, Hillsborough, Polk, Lee, Duval)</td>
+          <td>vending, healthy snacks, beverage, cafeteria</td>
+          <td>MED: Primary portal for FL K-12 school board vending ITBs</td>
+          <td><a href="https://www.myvendorlink.com" target="_blank">Register</a></td>
+        </tr>
+        <tr>
+          <td>SAM.gov</td>
+          <td>Free</td>
+          <td>Federal sites in FL (VA hospitals, MacDill, Patrick, NAS Jax, NPS)</td>
+          <td>PSC 3550, 7223; NAICS 722310, 454210</td>
+          <td>LOW: Most federal building vending goes to Blind Services first</td>
+          <td><a href="https://sam.gov" target="_blank">Portal</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Florida Vending RFP Playbook: What Wins &amp; What to Avoid</h2>
+  <div class="two-col">
+    <div class="card">
+      <h3>Where NutritiousVending Has an Edge</h3>
+      <ul>
+        <li><strong>Healthy-option mandates are now standard in FL RFPs:</strong> City of Doral ITN 2026-11 required 50% healthy items; Palm Beach County Schools mandates USDA Smart Snacks; Miami Beach enforces local trans-fat/nutrition rules.</li>
+        <li><strong>Modern hardware requirements:</strong> 2026 FL bids consistently require cashless/NFC + cash dual checkout, real-time inventory telemetry, ADA compliance, and Energy Star efficiency.</li>
+        <li><strong>Skip state/federal office buildings (Blind Services priority):</strong> Under Florida Statute 413.051 and the federal Randolph-Sheppard Act, the FL Division of Blind Services has statutory priority on vending in state and federal buildings. Focus on <strong>cities, counties, parks, colleges, K-12 schools, airports, and hospitals</strong>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Standard Compliance Checklist for Florida Public Bids</h3>
+      <ul>
+        <li><strong>Sunbiz &amp; Local BTR:</strong> Active Florida LLC/Corp registration on Sunbiz plus county/city Business Tax Receipt where machines are placed.</li>
+        <li><strong>FL DOR County Sales Tax (F.S. 212.0515):</strong> Separate sales tax registration certificate required for each county with machines (6% to 8% gross-receipts divisor; bottled water exempt).</li>
+        <li><strong>Mandatory Florida RFP Affidavits:</strong> E-Verify compliance (F.S. 448.095), Scrutinized Companies certification (F.S. 287.135), Public Entity Crimes form, and commercial general liability + auto + workers' comp COI.</li>
+        <li><strong>DBPR License:</strong> Not required for shelf-stable snacks and sealed drinks; required only if dispensing temperature-controlled/perishable fresh foods.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* table-rules: one-line compressed rows, no row separators, resizable + sortable columns, persisted in localStorage. */
+(() => {
+  const css = document.createElement("style");
+  css.textContent = `
+table[data-table-id]{border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+table[data-table-id] th,table[data-table-id] td{box-sizing:border-box;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;text-align:left}
+table[data-table-id] tbody tr{height:26px;border:0}
+table[data-table-id] tbody tr:hover{background:rgba(127,127,127,.14)}
+table[data-table-id] thead th{position:relative;cursor:pointer;user-select:none;border-bottom:1px solid rgba(127,127,127,.4)}
+table[data-table-id] th[data-nosort]{cursor:default}
+table[data-table-id] .tr-grip{position:absolute;top:0;right:-5px;width:11px;height:100%;cursor:col-resize;touch-action:none;z-index:1}
+table[data-table-id] .tr-grip::after{content:"";position:absolute;left:5px;top:25%;height:50%;width:1px;background:rgba(127,127,127,.35)}
+table[data-table-id] .tr-grip:hover,table[data-table-id] .tr-grip.on{background:rgba(127,127,127,.35)}`;
+  document.head.appendChild(css);
+  const isNum = s => /^[^a-z\d]*-?\d[\d,]*(\.\d+)?[^a-z]*$/i.test(s);
+  const num = s => parseFloat(s.replace(/,/g, "").match(/-?\d+(\.\d+)?/)[0]);
+  const val = c => (c ? (c.dataset.sort ?? c.textContent.trim()) : "");
+  const cmp = (a, b) => {
+    const iso = /^\d{4}-\d{2}-\d{2}/;
+    if (iso.test(a) && iso.test(b)) return a < b ? -1 : a > b ? 1 : 0;
+    if (isNum(a) && isNum(b)) return num(a) - num(b);
+    const dx = Date.parse(a), dy = Date.parse(b);
+    if (!isNaN(dx) && !isNaN(dy) && /\d{4}|[a-z]{3} \d/i.test(a)) return dx - dy;
+    return a.localeCompare(b, undefined, {numeric: true, sensitivity: "base"});
+  };
+  const load = id => { try { return JSON.parse(localStorage.getItem("table:" + id) || "{}"); } catch { return {}; } };
+  const save = (id, s) => { try { localStorage.setItem("table:" + id, JSON.stringify(s)); } catch {} };
+  function sortBody(t, s) {
+    if (!s.by) return;
+    const i = s.by.col, d = s.by.dir === "desc" ? -1 : 1, cur = [...t.tBodies[0].rows], rows = [...cur];
+    rows.sort((r1, r2) => {
+      const a = val(r1.cells[i]), b = val(r2.cells[i]);
+      if (!a || !b) return !a && !b ? 0 : !a ? 1 : -1;
+      return d * cmp(a, b);
+    });
+    if (rows.every((r, k) => r === cur[k])) return;
+    t._trBusy = true; rows.forEach(r => t.tBodies[0].appendChild(r)); t._trBusy = false;
+  }
+  function mark(t, s) {
+    [...t.tHead.rows[0].cells].forEach((h, i) => {
+      h.querySelector(".tr-arr")?.remove();
+      if (s.by && s.by.col === i) h.insertAdjacentHTML("afterbegin", `<span class="tr-arr">${s.by.dir === "desc" ? "▼" : "▲"} </span>`);
+    });
+  }
+  function init(t) {
+    if (t._trBusy || !t.tHead || !t.tBodies[0] || !t.tHead.rows.length) return;
+    const id = t.dataset.tableId, ths = [...t.tHead.rows[0].cells];
+    const s = load(id);
+    if (t._trCols === ths.length && t.querySelector(".tr-grip")) {
+      t.querySelectorAll("tbody td:not([title])").forEach(td => { td.title = td.textContent.trim(); });
+      sortBody(t, s); return;
+    }
+    s.w = s.w || [];
+    if (!s.w.length && ths.some(h => !h.getBoundingClientRect().width)) return;
+    t._trCols = ths.length;
+    ths.forEach((h, i) => { s.w[i] = s.w[i] || Math.max(50, Math.round(h.getBoundingClientRect().width)); });
+    const fit = () => { t.style.width = s.w.reduce((a, b) => a + b, 0) + "px"; };
+    ths.forEach((h, i) => {
+      h.style.width = s.w[i] + "px";
+      if (!h.hasAttribute("data-nosort")) h.addEventListener("click", () => {
+        s.by = s.by && s.by.col === i ? {col: i, dir: s.by.dir === "asc" ? "desc" : "asc"} : {col: i, dir: "asc"};
+        sortBody(t, s); mark(t, s); save(id, s);
+      });
+      const g = document.createElement("span"); g.className = "tr-grip";
+      g.onclick = e => e.stopPropagation();
+      g.onpointerdown = e => {
+        e.preventDefault(); e.stopPropagation(); g.setPointerCapture(e.pointerId); g.classList.add("on");
+        const x0 = e.clientX, w0 = h.getBoundingClientRect().width;
+        g.onpointermove = ev => { s.w[i] = Math.max(30, Math.round(w0 + ev.clientX - x0)); h.style.width = s.w[i] + "px"; fit(); };
+        g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; g.classList.remove("on"); save(id, s); };
+      };
+      h.appendChild(g);
+    });
+    fit();
+    t.querySelectorAll("tbody td").forEach(td => { if (!td.title) td.title = td.textContent.trim(); });
+    sortBody(t, s); mark(t, s);
+  }
+  const run = () => document.querySelectorAll("table[data-table-id]").forEach(init);
+  new MutationObserver(() => requestAnimationFrame(run)).observe(document.documentElement, {childList: true, subtree: true});
+  document.addEventListener("DOMContentLoaded", run); run();
+})();
+
+// Filter chips + search for RFP table
+(() => {
+  const chips = [...document.querySelectorAll(".chip")];
+  const search = document.getElementById("rfp-search");
+  const tbody = document.querySelector("#rfp-table tbody");
+  const countEl = document.getElementById("rfp-count");
+  let activeFilter = "all";
+
+  function apply() {
+    const q = (search.value || "").trim().toLowerCase();
+    let shown = 0;
+    [...tbody.rows].forEach(r => {
+      const st = r.dataset.status || "";
+      const okStatus = activeFilter === "all" || st === activeFilter;
+      const okQuery = !q || r.textContent.toLowerCase().includes(q);
+      const vis = okStatus && okQuery;
+      r.style.display = vis ? "" : "none";
+      if (vis) shown++;
+    });
+    countEl.textContent = `Showing ${shown} of ${tbody.rows.length} solicitations. Hover any cell for full text; click column headers to sort; drag header edges to resize.`;
+  }
+
+  chips.forEach(c => c.addEventListener("click", () => {
+    chips.forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    activeFilter = c.dataset.filter;
+    apply();
+  }));
+  search.addEventListener("input", apply);
+})();
+</script>
+</body>
+</html>
